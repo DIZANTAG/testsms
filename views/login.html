@@ -1,0 +1,24 @@
+{% include "partials/head.html" %}
+{% include "partials/top.html" %}
+<main class="wrap narrow">
+  <div class="card auth-card">
+    <h1>Вход</h1>
+    <p class="muted">Войдите, чтобы получить номер и забрать код.</p>
+    <form method="post" action="/login" class="form">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <input type="hidden" name="next" value="{{ next }}">
+      <label class="field">
+        <span>Логин</span>
+        <input class="input" type="text" name="username" required autocomplete="username"
+               autocapitalize="none" spellcheck="false" autofocus>
+      </label>
+      <label class="field">
+        <span>Пароль</span>
+        <input class="input" type="password" name="password" required autocomplete="current-password">
+      </label>
+      <button class="btn btn-primary btn-block" type="submit">Войти</button>
+    </form>
+    <p class="muted small">Нет аккаунта? <a href="/register">Зарегистрироваться</a></p>
+  </div>
+</main>
+{% include "partials/footer.html" %}

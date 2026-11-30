@@ -1,0 +1,76 @@
+{% include "partials/head.html" %}
+{% include "partials/top.html" %}
+<main class="wrap">
+  <div class="balance-bar">
+    <div class="balance">
+      <span class="muted small">Баланс</span>
+      <b>{{ money(balance) }}</b>
+    </div>
+    <a class="btn btn-ghost btn-sm" href="/app/wallet">Пополнить</a>
+  </div>
+
+  {% if order %}
+  <section class="card order-panel" data-order-id="{{ order.id }}">
+    <div class="order-head">
+      <span class="badge badge-accent">{{ order.service_name }}</span>
+      <span class="order-phone">{{ order.phone }}</span>
+      <span class="order-price">{{ money(order.price) }}</span>
+    </div>
+
+    <div class="order-body" id="order-body">
+      {% if order.code %}
+        <div class="code-wrap">
+          <div class="code" id="order-code">{{ order.code }}</div>
+          <button class="btn btn-ghost btn-sm" data-copy="order-code">Скопировать</button>
+        </div>
+        <p class="muted small">Код получен. Номер больше не будет выдан под этот сервис.</p>
+      {% else %}
+        <div class="waiting">
+          <div class="spinner"></div>
+          <div>
+            <div class="waiting-title">Ждём SMS</div>
+            <div class="muted small">Осталось <span id="order-timer" data-seconds="{{ seconds_left(order.expires_at) }}">—</span></div>
+          </div>
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="order-actions">
+      {% if order.status == 'waiting' %}
+      <form method="post" action="/app/order/{{ order.id }}/cancel" data-confirm="Отменить ожидание и вернуть деньги?">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <button class="btn btn-ghost btn-sm" type="submit">Отменить и вернуть</button>
+      </form>
+      {% endif %}
+      <a class="btn btn-ghost btn-sm" href="/app/history">История</a>
+    </div>
+  </section>
+  {% endif %}
+
+  <div class="section-head">
+    <h1 class="section-title">Каталог сервисов</h1>
+    <span class="muted small" id="catalog-updated">цены с наценкой сервиса</span>
+  </div>
+
+  <div class="grid grid-3" id="catalog">
+    {% for s in services %}
+    <form class="card service-card" method="post" action="/app/order" data-service="{{ s.ext_id }}">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <input type="hidden" name="service" value="{{ s.ext_id }}">
+      <div class="service-name">{{ s.name }}</div>
+      <div class="service-price">{{ money(s.price) }}</div>
+      <button class="btn btn-primary btn-block" type="submit">
+        Получить номер
+      </button>
+    </form>
+    {% endfor %}
+  </div>
+
+  {% if services %}
+  {% else %}
+  <div class="card empty">
+    <p>Каталог пуст. Администратору нужно синхронизировать сервисы в админке.</p>
+  </div>
+  {% endif %}
+</main>
+{% include "partials/footer.html" %}

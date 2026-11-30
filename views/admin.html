@@ -1,0 +1,130 @@
+{% include "partials/head.html" %}
+{% include "partials/top.html" %}
+<main class="wrap">
+  <div class="section-head">
+    <h1 class="section-title">Админка</h1>
+    <form method="post" action="/admin/sync">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <button class="btn btn-ghost btn-sm" type="submit">Синхронизировать каталог</button>
+    </form>
+  </div>
+
+  <div class="stats">
+    <div class="stat-card"><span class="muted small">Пользователи</span><b>{{ stats.users }}</b></div>
+    <div class="stat-card"><span class="muted small">Заказов сегодня</span><b>{{ stats.orders_today }}</b></div>
+    <div class="stat-card"><span class="muted small">Кодов получено</span><b>{{ stats.done_today }}</b></div>
+    <div class="stat-card accent"><span class="muted small">Выручка сегодня</span><b>{{ money(stats.revenue_today) }}</b></div>
+    <div class="stat-card accent"><span class="muted small">Маржа сегодня</span><b>{{ money(stats.margin_today) }}</b></div>
+    <div class="stat-card"><span class="muted small">Ждут SMS</span><b>{{ stats.waiting }}</b></div>
+  </div>
+
+  <div class="grid grid-2">
+    <div class="card">
+      <h3>Наценка</h3>
+      <form method="post" action="/admin/settings" class="form">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <label class="field">
+          <span>Наценка к цене поставщика, %</span>
+          <input class="input" type="number" name="markup" min="0" max="1000" step="any" value="{{ markup }}" inputmode="decimal">
+        </label>
+        <label class="field">
+          <span>Минимальная маржа, $</span>
+          <input class="input" type="number" name="min_margin" min="0" max="100" step="any" value="{{ min_margin }}" inputmode="decimal">
+          <em class="hint">Сколько долларов минимум зарабатывать с активации — например 0.01</em>
+        </label>
+        <button class="btn btn-primary" type="submit">Сохранить</button>
+      </form>
+      <p class="muted small">Цена = закупка × (1 + наценка), но не меньше «закупка + минимальная маржа».
+        Всё в долларах. {% if example %}Пример: {{ example.name }} — закупка {{ money(example.base_price) }},
+        цена <b>{{ money(example.price) }}</b>.{% endif %}</p>
+    </div>
+
+    <div class="card">
+      <h3>Экономика</h3>
+      <div class="kv"><span>Курс USD (закупка)</span><b>{{ rate.usd_text }}</b></div>
+      <div class="kv"><span>Курс USDT (оплата)</span><b>{{ rate.usdt_text }}</b></div>
+      <div class="kv"><span>Средний чек</span><b>{% if stats.avg_check %}{{ money(stats.avg_check) }}{% else %}—{% endif %}</b></div>
+      <div class="kv"><span>Конверсия в код</span><b>{{ stats.conversion }}%</b></div>
+      <div class="kv"><span>Балансы клиентов</span><b>{{ money(stats.balance_total) }}</b></div>
+      <form method="post" action="/admin/rate/refresh" class="inline-form" style="margin-top:12px">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <button class="btn btn-ghost btn-sm" type="submit">Обновить курс</button>
+        <span class="muted small">кеш 10 минут, источник — CryptoBot</span>
+      </form>
+      <p class="muted small">Балансы клиентов — это ваши обязательства: деньги получены, услуги ещё не оказаны.</p>
+    </div>
+  </div>
+
+  <h2 class="section-title">Сервисы</h2>
+  <div class="card table-wrap">
+    <table class="table">
+      <thead><tr><th>Сервис</th><th>Поставщик</th><th>Цена</th><th>Маржа</th><th>Свободно</th><th>Наценка</th><th>Вкл.</th><th></th></tr></thead>
+      <tbody>
+      {% for s in services %}
+        <tr>
+          <td>{{ s.name }}</td>
+          <td>{{ money(s.base_price) }}</td>
+          <td><b>{{ money(s.price) }}</b></td>
+          <td class="muted">{{ money(s.margin) }}</td>
+          <td>{{ s.free_count }}</td>
+          <td colspan="3">
+            <form method="post" action="/admin/service/{{ s.ext_id }}" class="inline-form">
+              <input type="hidden" name="csrf" value="{{ csrf }}">
+              <input class="input input-xs" type="number" name="markup_override" step="any" min="0" max="1000" placeholder="общая" value="{{ s.markup_override }}">
+              <label class="check"><input type="checkbox" name="enabled" value="1" {% if s.enabled %}checked{% endif %}> вкл</label>
+              <button class="btn btn-ghost btn-sm" type="submit">ОК</button>
+            </form>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <h2 class="section-title">Последние заказы</h2>
+  <div class="card table-wrap">
+    <table class="table">
+      <thead><tr><th>#</th><th>Клиент</th><th>Сервис</th><th>Номер</th><th>Цена</th><th>Себест.</th><th>Статус</th><th>Когда</th></tr></thead>
+      <tbody>
+      {% for o in orders %}
+        <tr>
+          <td class="muted">{{ o.id }}</td>
+          <td class="muted">{{ o.user_id }}</td>
+          <td>{{ o.service_name }}</td>
+          <td class="mono">{{ o.phone }}</td>
+          <td>{{ money(o.price) }}</td>
+          <td class="muted">{{ money(o.base_cost) }}</td>
+          <td><span class="badge badge-{{ o.status }}">{{ status_label(o.status) }}</span></td>
+          <td class="muted small">{{ short_dt(o.created_at) }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <h2 class="section-title">Клиенты</h2>
+  <div class="card table-wrap">
+    <table class="table">
+      <thead><tr><th>#</th><th>Логин</th><th>Роль</th><th>Баланс</th><th>Регистрация</th><th>Изменить баланс</th></tr></thead>
+      <tbody>
+      {% for u in users %}
+        <tr>
+          <td class="muted">{{ u.id }}</td>
+          <td>{{ u.username }}</td>
+          <td class="muted">{{ u.role }}</td>
+          <td>{{ money(u.balance) }}</td>
+          <td class="muted small">{{ short_dt(u.created_at) }}</td>
+          <td>
+            <form method="post" action="/admin/user/{{ u.id }}/balance" class="inline-form">
+              <input type="hidden" name="csrf" value="{{ csrf }}">
+              <input class="input input-xs" type="number" name="amount" step="any" placeholder="$ (+/-)" inputmode="decimal">
+              <button class="btn btn-ghost btn-sm" type="submit">ОК</button>
+            </form>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</main>
+{% include "partials/footer.html" %}

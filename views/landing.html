@@ -1,0 +1,118 @@
+{% include "partials/head.html" %}
+{% include "partials/top.html" %}
+<main>
+  <section class="hero">
+    <div class="hero-inner">
+      <span class="pill">Работаем 24/7 · выдача за секунды</span>
+      <h1>Номер для приёма SMS<br><span class="accent">за 30 секунд</span></h1>
+      <p class="lead">Выберите сервис, получите номер и заберите код прямо в браузере.
+        Без сим-карт, договоров и ожидания — баланс пополняется в пару кликов.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary btn-lg" href="/register">Создать аккаунт</a>
+        <a class="btn btn-ghost btn-lg" href="/login">У меня есть аккаунт</a>
+      </div>
+      <div class="hero-stats">
+        <div class="stat"><b>{% if cheapest %}от {{ money_short(cheapest) }}{% else %}—{% endif %}</b><span>за активацию</span></div>
+        <div class="stat"><b>15 минут</b><span>на приём кода</span></div>
+        <div class="stat"><b>$0</b><span>за отмену ожидания</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap section">
+    <h2 class="section-title">Как это работает</h2>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <h3>Пополните баланс</h3>
+        <p class="muted">Оплата в USDT через CryptoBot или вручную — баланс зачисляется сразу.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <h3>Выберите сервис</h3>
+        <p class="muted">В каталоге видна цена на каждый сервис — без скрытых доплат.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <h3>Заберите код</h3>
+        <p class="muted">Код появится на странице автоматически. Не пришёл — отмените и верните деньги.</p>
+      </div>
+    </div>
+  </section>
+
+  {% if services %}
+  <section class="wrap section">
+    <div class="section-head">
+      <h2 class="section-title">Популярные сервисы</h2>
+      <a class="link" href="/app">Весь каталог →</a>
+    </div>
+    <div class="grid grid-4">
+      {% for s in services %}
+      <div class="card service-card">
+        <div class="service-name">{{ s.name }}</div>
+        <div class="service-price">{{ money(s.price) }}</div>
+        <div class="service-meta">приём SMS-кода</div>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  <section class="wrap section">
+    <div class="features">
+      <div class="feature">
+        <div class="feature-icon">⚡</div>
+        <h3>Мгновенная выдача</h3>
+        <p class="muted">Номер резервируется сразу после оплаты — не нужно ждать оператора.</p>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">↩</div>
+        <h3>Возврат при отмене</h3>
+        <p class="muted">Отменили ожидание до прихода SMS — деньги вернулись на баланс.</p>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">🔒</div>
+        <h3>Один номер — один клиент</h3>
+        <p class="muted">Номер не выдаётся повторно под тот же сервис и не уходит другому.</p>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">📊</div>
+        <h3>Прозрачная история</h3>
+        <p class="muted">Все операции, коды и списания — в личном кабинете.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap section">
+    <h2 class="section-title">Частые вопросы</h2>
+    <div class="faq">
+      <details>
+        <summary>Что если SMS не пришла?</summary>
+        <p>Если код не пришёл за 15 минут, ожидание закрывается. Пока таймер идёт, вы можете отменить
+          ожидание и вернуть деньги на баланс. Если код пришёл, но сервис его не принял — напишите
+          в поддержку, разберёмся индивидуально.</p>
+      </details>
+      <details>
+        <summary>Можно ли использовать один номер дважды?</summary>
+        <p>Нет. Номер, который уже отдал код под конкретный сервис, под этот же сервис повторно не выдаётся.</p>
+      </details>
+      <details>
+        <summary>Как пополнить баланс?</summary>
+        <p>В разделе «Баланс»: оплата в USDT через CryptoBot, либо ручное пополнение через поддержку.
+          Минимальная сумма — {{ money_short(min_topup) }}.</p>
+      </details>
+      <details>
+        <summary>Это легально?</summary>
+        <p>Сервис выдаёт виртуальные номера для приёма SMS. Ответственность за то, для чего вы
+          используете номер, лежит на вас: нельзя нарушать закон и правила сторонних площадок.</p>
+      </details>
+    </div>
+  </section>
+
+  <section class="cta">
+    <h2>Готовы попробовать?</h2>
+    <p class="muted">Регистрация занимает минуту, первый номер — сразу после пополнения.</p>
+    <a class="btn btn-primary btn-lg" href="/register">Создать аккаунт</a>
+  </section>
+</main>
+{% include "partials/footer.html" %}

@@ -1,0 +1,26 @@
+{% include "partials/head.html" %}
+{% include "partials/top.html" %}
+<main class="wrap narrow">
+  <div class="card auth-card">
+    <h1>Регистрация</h1>
+    <p class="muted">Только логин и пароль — никакой почты и подтверждений.</p>
+    <form method="post" action="/register" class="form">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <label class="field">
+        <span>Логин</span>
+        <input class="input" type="text" name="username" required minlength="3" maxlength="32"
+               pattern="[A-Za-z0-9_.\-]{3,32}" autocomplete="username"
+               autocapitalize="none" spellcheck="false" autofocus>
+        <em class="hint">3–32 символа: латиница, цифры, точка, дефис, подчёркивание</em>
+      </label>
+      <label class="field">
+        <span>Пароль</span>
+        <input class="input" type="password" name="password" required minlength="8" autocomplete="new-password">
+        <em class="hint">Минимум 8 символов</em>
+      </label>
+      <button class="btn btn-primary btn-block" type="submit">Создать аккаунт</button>
+    </form>
+    <p class="muted small">Уже есть аккаунт? <a href="/login">Войти</a></p>
+  </div>
+</main>
+{% include "partials/footer.html" %}

@@ -1,0 +1,20 @@
+<header class="topbar">
+  <a class="brand" href="/">
+    <span class="brand-mark">{{ brand_mark }}</span>
+    <span class="brand-name">{{ brand }}</span>
+  </a>
+  <nav class="nav">
+    {% if user %}
+      <a href="/app">Кабинет</a>
+      <a href="/app/history">История</a>
+      <a href="/app/wallet">Баланс</a>
+      {% if is_admin %}<a href="/admin">Админка</a>{% endif %}
+      <a class="btn btn-ghost btn-sm" href="/logout">Выйти</a>
+    {% else %}
+      <a href="/login">Вход</a>
+      <a class="btn btn-primary btn-sm" href="/register">Регистрация</a>
+    {% endif %}
+  </nav>
+</header>
+{% if ok %}<div class="flash ok">{{ ok }}</div>{% endif %}
+{% if err %}<div class="flash err">{{ err }}</div>{% endif %}

@@ -1,0 +1,20 @@
+{% include "partials/head.html" %}
+{% include "partials/top.html" %}
+<main class="wrap narrow">
+  <div class="card auth-card">
+    <span class="pill">демо-платёж</span>
+    <h1>Оплата счёта</h1>
+    <p class="muted">Режим PAYMENTS_MOCK включён: реальные деньги не списываются.
+      Нажмите кнопку — баланс пополнится сразу, как после подтверждения в сети.</p>
+    <div class="mock-invoice">
+      <span class="muted small">Счёт</span>
+      <b class="mono">{{ invoice }}</b>
+    </div>
+    <form method="post" action="/app/topup/mock/{{ invoice }}">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <button class="btn btn-primary btn-block" type="submit">Оплатить (демо)</button>
+    </form>
+    <p class="muted small"><a href="/app/wallet">Вернуться в кошелёк</a></p>
+  </div>
+</main>
+{% include "partials/footer.html" %}

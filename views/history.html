@@ -1,0 +1,34 @@
+{% include "partials/head.html" %}
+{% include "partials/top.html" %}
+<main class="wrap">
+  <div class="section-head">
+    <h1 class="section-title">История</h1>
+    <a class="btn btn-ghost btn-sm" href="/app">В каталог</a>
+  </div>
+
+  {% if orders %}
+  <div class="card table-wrap">
+    <table class="table">
+      <thead>
+        <tr><th>#</th><th>Сервис</th><th>Номер</th><th>Код</th><th>Цена</th><th>Статус</th><th>Когда</th></tr>
+      </thead>
+      <tbody>
+      {% for o in orders %}
+        <tr>
+          <td class="muted">{{ o.id }}</td>
+          <td>{{ o.service_name }}</td>
+          <td class="mono">{{ o.phone }}</td>
+          <td class="mono code-cell">{{ o.code }}</td>
+          <td>{{ money(o.price) }}</td>
+          <td><span class="badge badge-{{ o.status }}">{{ status_label(o.status) }}</span></td>
+          <td class="muted small">{{ short_dt(o.created_at) }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="card empty"><p>Пока ни одной операции. <a href="/app">Взять номер</a></p></div>
+  {% endif %}
+</main>
+{% include "partials/footer.html" %}

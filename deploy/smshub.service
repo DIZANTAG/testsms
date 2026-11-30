@@ -1,0 +1,26 @@
+[Unit]
+Description=BurmaldaSMS panel
+After=network.target
+
+[Service]
+Type=simple
+User=smshub
+Group=smshub
+WorkingDirectory=/opt/smshub
+ExecStart=/usr/bin/python3 /opt/smshub/app.py
+Restart=always
+RestartSec=5
+
+# логи в journald: journalctl -u smshub -f
+StandardOutput=journal
+StandardError=journal
+
+# минимальные привилегии
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+ReadWritePaths=/opt/smshub/data
+
+[Install]
+WantedBy=multi-user.target

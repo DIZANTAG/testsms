@@ -1,0 +1,100 @@
+{% include "partials/head.html" %}
+{% include "partials/top.html" %}
+<main class="wrap">
+  <div class="section-head">
+    <h1 class="section-title">Баланс</h1>
+    <a class="btn btn-ghost btn-sm" href="/app">В каталог</a>
+  </div>
+
+  <div class="grid grid-2">
+    <div class="card">
+      <span class="muted small">Доступно</span>
+      <div class="balance-big">{{ money(balance) }}</div>
+
+      <form method="post" action="/app/topup" class="form" id="topup-form">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+
+        {% if methods %}
+        <div class="pay-methods">
+          {% for m in methods %}
+          <label class="pay-method">
+            <input type="radio" name="provider" value="{{ m.name }}" {{ m.checked|raw }}>
+            <span>{{ m.title }}</span>
+          </label>
+          {% endfor %}
+        </div>
+        {% endif %}
+
+        <label class="field">
+          <span>Сумма пополнения, $</span>
+          <input class="input" type="number" name="amount" id="topup-amount"
+                 min="{{ min_topup }}" max="{{ max_topup }}" step="any" value="{{ min_topup }}" required inputmode="decimal">
+        </label>
+        <div class="chips">
+          <button class="chip" type="button" data-amount="5">$5</button>
+          <button class="chip" type="button" data-amount="10">$10</button>
+          <button class="chip" type="button" data-amount="25">$25</button>
+          <button class="chip" type="button" data-amount="50">$50</button>
+        </div>
+        <button class="btn btn-primary btn-block" type="submit">Пополнить</button>
+        <p class="muted small">Оплата в USDT, 1 USDT = $1. Минимум ${{ min_topup }}.</p>
+      </form>
+    </div>
+
+    <div class="card">
+      <h3>Как это работает</h3>
+      <ol class="steps-list">
+        <li>Выбираете способ оплаты и сумму.</li>
+        <li>Оплачиваете счёт в USDT — баланс зачисляется автоматически.</li>
+        <li>Тратите на любые сервисы каталога.</li>
+      </ol>
+      <p class="muted small">Если баланс не пришёл за пару минут — напишите в поддержку {{ support }}, зачислим вручную.</p>
+      <p class="muted small"><a href="/app/password">Сменить пароль</a></p>
+    </div>
+  </div>
+
+  <h2 class="section-title">Пополнения</h2>
+  {% if topups %}
+  <div class="card table-wrap">
+    <table class="table">
+      <thead><tr><th>#</th><th>Сумма</th><th>Способ</th><th>Статус</th><th>Создано</th><th></th></tr></thead>
+      <tbody>
+      {% for t in topups %}
+        <tr>
+          <td class="muted">{{ t.id }}</td>
+          <td>{{ money(t.amount) }}</td>
+          <td class="muted">{{ t.provider }}</td>
+          <td><span class="badge badge-{{ t.status }}">{{ status_label(t.status) }}</span></td>
+          <td class="muted small">{{ short_dt(t.created_at) }}</td>
+          <td>{% if t.pay_url %}<a class="link" href="{{ t.pay_url }}">оплатить</a>{% endif %}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="card empty"><p>Пополнений ещё не было.</p></div>
+  {% endif %}
+
+  <h2 class="section-title">Операции</h2>
+  {% if txns %}
+  <div class="card table-wrap">
+    <table class="table">
+      <thead><tr><th>Дата</th><th>Тип</th><th>Сумма</th><th>Комментарий</th></tr></thead>
+      <tbody>
+      {% for x in txns %}
+        <tr>
+          <td class="muted small">{{ short_dt(x.created_at) }}</td>
+          <td class="muted">{{ x.kind }}</td>
+          <td>{{ money(x.amount) }}</td>
+          <td class="muted small">{{ x.note }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="card empty"><p>Операций пока нет.</p></div>
+  {% endif %}
+</main>
+{% include "partials/footer.html" %}
